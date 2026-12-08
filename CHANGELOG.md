@@ -5,6 +5,10 @@ All notable changes to InnerPy are documented here. The format follows
 [Semantic Versioning](https://semver.org/). See [Releases](docs/releases.md) for
 how versions map to branches.
 
+## [Unreleased]
+
+Nothing yet.
+
 ## [1.0.1] - 2026-12-08
 
 ### Added
@@ -20,14 +24,15 @@ how versions map to branches.
   video and audio streams, and falls back to that answer when no client has a muxed
   format or HLS. Before, it returned such an answer immediately, which left
   `best_url()` empty even when another client had a muxed stream.
-* The `ANDROID` client version was refreshed (19.44.38 to 20.10.38).
+* The `ANDROID` client version was refreshed (19.44.38 to 20.10.38). This value
+  has not been verified against the live service yet.
 * `best_url()` documents that it returns `""` when only separate streams exist.
 
 ### Removed
 
 * The `TV_EMBEDDED` client, which YouTube no longer serves.
 
-## [1.0.0] - 2026-12-08
+## [1.0.0]
 
 First release.
 
