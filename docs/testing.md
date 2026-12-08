@@ -40,6 +40,7 @@ python -m innerpy search "lofi hip hop" --limit 3
 python -m innerpy suggest "lofi h"
 python -m innerpy video dQw4w9WgXcQ
 python -m innerpy streams dQw4w9WgXcQ
+python -m innerpy url dQw4w9WgXcQ
 python -m innerpy comments dQw4w9WgXcQ
 python -m innerpy channel @YouTube
 python -m innerpy playlist PLxxxxxxxxxxxxxxxx

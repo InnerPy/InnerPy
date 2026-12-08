@@ -382,6 +382,7 @@ The streams of a video.
 * `audio_only(direct_only: "bool" = True) -> "List[Format]"`: Audio-only formats, best bitrate first.
 * `best_audio(prefer_container: "str" = "mp4", direct_only: "bool" = True) -> "Optional[Format]"`: Pick the best audio-only format, preferring *prefer_container*.
 * `best_muxed(max_height: "Optional[int]" = None, direct_only: "bool" = True) -> "Optional[Format]"`: Pick the best muxed format, optionally capped in height.
+* `best_pair(max_height: "Optional[int]" = 720, direct_only: "bool" = True) -> "Optional[Tuple[Format, Format]]"`: Pick a video-only and an audio-only format to be played together.
 * `best_url(max_height: "Optional[int]" = 720) -> "str"`: Pick one URL that a simple player can open, or ``""``.
 * `muxed(direct_only: "bool" = True) -> "List[Format]"`: Muxed MP4 formats with H.264/AAC, highest resolution first.
 * `video_only(direct_only: "bool" = True) -> "List[Format]"`: Video-only formats, highest resolution first.

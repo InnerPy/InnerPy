@@ -121,15 +121,9 @@ CLIENTS: Dict[str, ClientProfile] = {
     "ANDROID": ClientProfile(
         "ANDROID",
         "3",
-        version="19.44.38",
-        user_agent="com.google.android.youtube/19.44.38 (Linux; U; Android 11) gzip",
+        version="20.10.38",
+        user_agent="com.google.android.youtube/20.10.38 (Linux; U; Android 11) gzip",
         extra={"osName": "Android", "osVersion": "11", "androidSdkVersion": 30},
-    ),
-    "TV_EMBEDDED": ClientProfile(
-        "TVHTML5_SIMPLY_EMBEDDED_PLAYER",
-        "85",
-        version="2.0",
-        user_agent="Mozilla/5.0 (PlayStation; PlayStation 4/12.00) AppleWebKit/605.1.15",
     ),
 }
 

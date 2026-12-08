@@ -426,14 +426,20 @@ A :class:`Page`. An empty page means a genuine "no results".
 ### `InnerPy.streams`
 
 ```python
-InnerPy.streams(self, video: str, clients: Optional[Sequence[Union[str, innerpy.constants.ClientProfile]]] = None, *, require_direct: bool = True, timeout: float = 8.0) -> PlayerResponse
+InnerPy.streams(self, video: str, clients: Optional[Sequence[Union[str, innerpy.constants.ClientProfile]]] = None, *, require_direct: bool = True, prefer_muxed: bool = True, timeout: float = 8.0) -> PlayerResponse
 ```
 
 Get a playable answer for a video, trying several clients.
 
 Different player clients receive different stream URLs. This method
 walks through *clients* in order and returns the first answer that is
-playable and contains at least one usable stream.
+playable and contains something a simple player can open: a muxed
+format (video and audio in one file) or an HLS manifest.
+
+YouTube frequently offers only separate video and audio streams. When
+no client has a muxed format or HLS, the first answer that has
+separate streams is returned instead (see
+:meth:`StreamingData.best_pair`).
 
 
 **Args**
@@ -443,6 +449,9 @@ playable and contains at least one usable stream.
   :data:`innerpy.DEFAULT_PLAYER_CLIENTS`.
 * `require_direct`: Count only formats whose URL works as it is (no
   signature to decipher, no throttling parameter).
+* `prefer_muxed`: Keep trying further clients while the answer has
+  only separate streams. ``False`` returns the first answer
+  that has any usable stream.
 * `timeout`: Seconds per client.
 
 
@@ -720,7 +729,7 @@ so on. A profile bundles everything that identifies one of them.
 
 ### CLIENTS
 
-`innerpy.CLIENTS` maps a name to a `ClientProfile`: `WEB`, `MWEB`, `ANDROID_VR`, `IOS`, `ANDROID`, `TV_EMBEDDED`.
+`innerpy.CLIENTS` maps a name to a `ClientProfile`: `WEB`, `MWEB`, `ANDROID_VR`, `IOS`, `ANDROID`.
 
 `innerpy.DEFAULT_PLAYER_CLIENTS` = `('ANDROID_VR', 'IOS')`. `innerpy.CHANNEL_TABS` = `home`, `videos`, `shorts`, `streams`, `playlists`.
 
