@@ -24,6 +24,12 @@ URLs. Read `error.attempts` to see why each client failed. See
 [Handling errors](guide-errors.md) and [Player clients](player-clients.md). A tool that
 runs YouTube's JavaScript can handle those videos.
 
+## `best_url()` is empty. Is something broken?
+
+Probably not. YouTube often offers only separate video and audio streams. Use
+`best_pair()`, or `python -m innerpy url VIDEO`. See
+[Separate video and audio](guide-playback.md#separate-video-and-audio).
+
 ## Why does it say `LOGIN_REQUIRED` or "Sign in to confirm you're not a bot"?
 
 YouTube treats the network address or the client as suspicious. It is common on

@@ -114,6 +114,43 @@ class StreamsTests(unittest.TestCase):
         client, _ = make_client(player_route(("ANDROID_VR", throttled)))
         self.assertEqual(client.streams(VID, require_direct=False).client, "ANDROID_VR")
 
+    def test_separate_streams_only_are_still_returned(self):
+        adaptive = streaming(
+            adaptive=[
+                fmt(137, 1080, mime='video/mp4; codecs="avc1.640028"'),
+                fmt(136, 720, mime='video/mp4; codecs="avc1.4d401f"'),
+                fmt(247, 720, mime='video/webm; codecs="vp9"'),
+                fmt(140, 0, mime=AUDIO, averageBitrate=129000),
+                fmt(251, 0, mime=WEBM_AUDIO, averageBitrate=150000),
+            ]
+        )
+        only = player_response(stream=adaptive)
+        client, transport = make_client(player_route(("ANDROID_VR", innerpy.NetworkError("bot")), ("IOS", only)))
+        response = client.streams(VID)
+        self.assertEqual(response.client, "IOS")
+        self.assertEqual(response.streaming.best_url(), "")
+        video, audio = response.streaming.best_pair(max_height=720)
+        self.assertEqual((video.itag, audio.itag), (136, 140))  # mp4 preferred, capped at 720
+        video, audio = response.streaming.best_pair(max_height=None)
+        self.assertEqual(video.itag, 137)
+        video, audio = response.streaming.best_pair(max_height=144)
+        self.assertEqual(video.height, 720)  # smallest available when all are taller
+
+    def test_keeps_looking_for_a_muxed_stream(self):
+        adaptive = player_response(stream=streaming(adaptive=[fmt(137, 1080, mime='video/mp4; codecs="avc1"'), fmt(140, 0, mime=AUDIO)]))
+        muxed = player_response(stream=streaming(formats=[fmt(18, 360)]))
+        client, transport = make_client(player_route(("ANDROID_VR", adaptive), ("IOS", muxed)))
+        self.assertEqual(client.streams(VID).client, "IOS")
+        self.assertEqual(len(transport.calls), 2)
+        client, transport = make_client(player_route(("ANDROID_VR", adaptive), ("IOS", muxed)))
+        self.assertEqual(client.streams(VID, prefer_muxed=False).client, "ANDROID_VR")
+        self.assertEqual(len(transport.calls), 1)
+
+    def test_best_pair_needs_both_sides(self):
+        only_audio = player_response(stream=streaming(adaptive=[fmt(140, 0, mime=AUDIO)]))
+        client, _ = make_client(("/player", only_audio))
+        self.assertIsNone(client.player(VID).streaming.best_pair())
+
     def test_same_refusal_everywhere_raises_playability_error(self):
         gone = player_response(status="UNPLAYABLE", reason="Video unavailable")
         client, _ = make_client(player_route(("ANDROID_VR", gone), ("IOS", gone)))

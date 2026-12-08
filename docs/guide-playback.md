@@ -29,13 +29,17 @@ streams = answer.streaming
 
 `streams()` walks through a list of [player clients](player-clients.md) (default:
 `ANDROID_VR`, then `IOS`) and returns the first [`PlayerResponse`](models.md#playerresponse)
-that is playable and has at least one usable stream.
+that is playable and has a **muxed** format (video and audio in one file) or an HLS
+manifest. If no client has either, it returns the first answer that has separate
+video and audio streams (`prefer_muxed=False` returns the first usable answer
+without looking further).
 
 ### Picking a stream
 
 | You want | Call |
 | -------- | ---- |
-| One URL for a simple player | `streams.best_url(max_height=720)` |
+| One URL for a simple player | `streams.best_url(max_height=720)` (empty if there is no muxed format or HLS) |
+| Separate video and audio to play together | `streams.best_pair(max_height=720)` |
 | Best video + audio in one file | `streams.best_muxed(max_height=480)` |
 | Audio only | `streams.best_audio()` |
 | Video only (to pair with audio) | `streams.video_only()` |
@@ -47,6 +51,34 @@ direct muxed format.
 
 Each [`Format`](models.md#format) tells you `height`, `fps`, `bitrate`,
 `container`, `video_codec`, `audio_codec`, `content_length` and more.
+
+### Separate video and audio
+
+YouTube often offers **no** muxed format at all. `best_url()` then returns `""`, and
+the video comes as two streams you have to play together:
+
+```python
+streams = client.streams(video_id).streaming
+url = streams.best_url()
+if url:
+    play(url)
+else:
+    video, audio = streams.best_pair(max_height=720)      # Format objects
+    play_together(video.url, audio.url)
+```
+
+Players that accept two inputs:
+
+```bash
+vlc "$VIDEO_URL" --input-slave="$AUDIO_URL"
+mpv "$VIDEO_URL" --audio-file="$AUDIO_URL"
+ffmpeg -i "$VIDEO_URL" -i "$AUDIO_URL" -c copy output.mp4
+```
+
+The `url` command of the CLI prints what to use: one line with the URL, or two lines
+(`video:` and `audio:`). A player that can only open a single URL (many embedded
+media frameworks) cannot use the pair directly; merge the two into one file first,
+or use a tool that can produce a muxed stream.
 
 ### Direct URLs and ciphers
 

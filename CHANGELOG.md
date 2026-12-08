@@ -7,7 +7,25 @@ how versions map to branches.
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+* `StreamingData.best_pair()` picks a video-only and an audio-only format to be
+  played together, for the common case where YouTube offers no muxed format.
+* `streams(prefer_muxed=...)`.
+* `python -m innerpy url VIDEO` prints the URL(s) a player needs.
+
+### Changed
+
+* `streams()` now keeps trying further clients while an answer has only separate
+  video and audio streams, and falls back to that answer when no client has a muxed
+  format or HLS. Before, it returned such an answer immediately, which left
+  `best_url()` empty even when another client had a muxed stream.
+* The `ANDROID` client version was refreshed (19.44.38 to 20.10.38).
+* `best_url()` documents that it returns `""` when only separate streams exist.
+
+### Removed
+
+* The `TV_EMBEDDED` client, which YouTube no longer serves.
 
 ## [1.0.0]
 

@@ -10,7 +10,7 @@ is deliberately left out.
 | ---- | ------- |
 | Search | `search`, `continue_search`, `suggestions` (videos, channels, playlists, Shorts, all; sort, date, duration and feature filters) |
 | Videos | `video`, `continue_related`, `oembed` |
-| Playback | `player`, `streams` (six clients), `captions`, `fetch_caption` |
+| Playback | `player`, `streams` (five clients), `captions`, `fetch_caption` |
 | Comments | `comments`, `continue_comments` (top/newest, replies) |
 | Channels | `channel`, `channel_videos`, `channel_shorts`, `channel_streams`, `channel_playlists`, `continue_channel`, `rss`, `resolve_channel_id` |
 | Playlists | `playlist`, `continue_playlist` |

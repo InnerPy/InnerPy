@@ -392,6 +392,33 @@ class AsyncAndCliTests(unittest.TestCase):
         with redirect_stdout(io.StringIO()):
             self.assertEqual(main(["parse", "nothing"]), 1)
 
+    def test_cli_url_prints_one_url_or_a_pair(self):
+        from innerpy import cli
+
+        muxed = support.player_response(stream=support.streaming(formats=[support.fmt(18, 360)]))
+        pair = support.player_response(
+            stream=support.streaming(
+                adaptive=[
+                    support.fmt(136, 720, mime='video/mp4; codecs="avc1"'),
+                    support.fmt(140, 0, mime='audio/mp4; codecs="mp4a.40.2"'),
+                ]
+            )
+        )
+        outputs = []
+        for answer in (muxed, pair):
+            fake = support.FakeTransport([("/player", answer)])
+            original = cli.InnerPy
+            cli.InnerPy = lambda **options: innerpy.InnerPy(transport=fake)
+            out = io.StringIO()
+            try:
+                with redirect_stdout(out):
+                    self.assertEqual(cli.main(["url", VID]), 0)
+            finally:
+                cli.InnerPy = original
+            outputs.append(out.getvalue().splitlines())
+        self.assertEqual(outputs[0], ["https://cdn.example/18?x=1"])
+        self.assertEqual(outputs[1], ["video: https://cdn.example/136?x=1", "audio: https://cdn.example/140?x=1"])
+
     def test_every_async_method_exists_on_the_sync_client(self):
         from innerpy.aio import _METHODS
 
