@@ -9,6 +9,7 @@ Examples::
     python -m innerpy search "lofi hip hop" --kind video --limit 5
     python -m innerpy video dQw4w9WgXcQ
     python -m innerpy streams dQw4w9WgXcQ
+    python -m innerpy url dQw4w9WgXcQ
     python -m innerpy channel @YouTube
     python -m innerpy parse "https://youtu.be/dQw4w9WgXcQ"
 """
@@ -51,6 +52,9 @@ def _build_parser() -> argparse.ArgumentParser:
     sub.add_parser("suggest", help="autocomplete suggestions").add_argument("query")
     sub.add_parser("video", help="details of a video").add_argument("video")
     sub.add_parser("streams", help="playable streams of a video").add_argument("video")
+    url = sub.add_parser("url", help="print the URL(s) a player needs to play a video")
+    url.add_argument("video")
+    url.add_argument("--max-height", type=int, default=720, help="height cap, default: 720")
     sub.add_parser("comments", help="first page of comments").add_argument("video")
     sub.add_parser("channel", help="channel information").add_argument("channel")
     sub.add_parser("playlist", help="a playlist and its first videos").add_argument("playlist")
@@ -80,6 +84,19 @@ def main(argv: Optional[List[str]] = None) -> int:
             result = client.video(args.video).to_dict()
         elif args.command == "streams":
             result = client.streams(args.video).to_dict()
+        elif args.command == "url":
+            streaming = client.streams(args.video).streaming
+            single = streaming.best_url(args.max_height)
+            pair = None if single else streaming.best_pair(args.max_height)
+            if single:
+                print(single)
+            elif pair:
+                print("video:", pair[0].url)
+                print("audio:", pair[1].url)
+            else:
+                print("error: no playable URL was found", file=sys.stderr)
+                return 1
+            return 0
         elif args.command == "comments":
             result = client.comments(args.video).to_dict()
         elif args.command == "channel":

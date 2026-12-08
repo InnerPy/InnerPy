@@ -13,6 +13,7 @@ innerpy [--language HL] [--region GL] <command> ...
 | `suggest QUERY` | autocomplete suggestions, one per line |
 | `video VIDEO` | video details |
 | `streams VIDEO` | playable streams |
+| `url VIDEO [--max-height N]` | the URL(s) to play a video: one URL, or `video:` and `audio:` lines |
 | `comments VIDEO` | first page of comments |
 | `channel CHANNEL` | channel information (`UC...` ID, `@handle` or link) |
 | `playlist PLAYLIST` | a playlist and its first videos |
@@ -25,5 +26,6 @@ Every command except `suggest` prints JSON on stdout. Failures print
 python -m innerpy search "lofi hip hop" --kind video --limit 3
 python -m innerpy --language pt-BR --region BR search "musica"
 python -m innerpy streams https://youtu.be/dQw4w9WgXcQ | jq '.streaming.formats[].url'
+vlc "$(python3 -m innerpy url dQw4w9WgXcQ)"             # when it prints a single URL
 python -m innerpy parse "https://www.youtube.com/@YouTube"
 ```

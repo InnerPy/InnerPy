@@ -475,6 +475,9 @@ class StreamingData(_Model):
         The choice, in order: the best direct muxed format not taller than
         *max_height*; the HLS manifest; the smallest direct muxed format.
 
+        Returns ``""`` when YouTube offered no muxed format and no HLS
+        manifest. Use :meth:`best_pair` in that case.
+
         Args:
             max_height: Height cap. ``None`` removes the cap.
         """
@@ -485,6 +488,35 @@ class StreamingData(_Model):
         if self.hls_manifest_url:
             return self.hls_manifest_url
         return options[-1].url or "" if options else ""
+
+    def best_pair(
+        self, max_height: Optional[int] = 720, direct_only: bool = True
+    ) -> Optional[Tuple[Format, Format]]:
+        """Pick a video-only and an audio-only format to be played together.
+
+        YouTube often offers **no** muxed (video and audio in one file)
+        format. Players that accept two inputs (VLC with ``--input-slave``,
+        mpv with ``--audio-file``, ffmpeg) can play the pair instead.
+
+        The video is the tallest one not above *max_height* (the smallest one
+        if all are taller), preferring MP4/H.264 for compatibility. The audio
+        is the best one in the same container family.
+
+        Args:
+            max_height: Height cap. ``None`` removes the cap.
+            direct_only: Consider only formats whose URL works as it is.
+
+        Returns:
+            ``(video, audio)``, or ``None`` when either side is missing.
+        """
+        videos = self.video_only(direct_only)
+        if not videos or not self.audio_only(direct_only):
+            return None
+        capped = [f for f in videos if not max_height or f.height <= max_height]
+        pool = capped or [min(videos, key=lambda f: f.height)]
+        video = max(pool, key=lambda f: (f.container == "mp4", f.height, f.fps, f.bitrate))
+        audio = self.best_audio("mp4" if video.container == "mp4" else video.container, direct_only)
+        return (video, audio) if audio else None
 
     def audio_only(self, direct_only: bool = True) -> List[Format]:
         """Audio-only formats, best bitrate first."""

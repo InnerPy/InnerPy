@@ -496,13 +496,20 @@ class InnerPy:
         clients: Optional[Sequence[Union[str, ClientProfile]]] = None,
         *,
         require_direct: bool = True,
+        prefer_muxed: bool = True,
         timeout: float = 8.0,
     ) -> PlayerResponse:
         """Get a playable answer for a video, trying several clients.
 
         Different player clients receive different stream URLs. This method
         walks through *clients* in order and returns the first answer that is
-        playable and contains at least one usable stream.
+        playable and contains something a simple player can open: a muxed
+        format (video and audio in one file) or an HLS manifest.
+
+        YouTube frequently offers only separate video and audio streams. When
+        no client has a muxed format or HLS, the first answer that has
+        separate streams is returned instead (see
+        :meth:`StreamingData.best_pair`).
 
         Args:
             video: Video ID or link.
@@ -510,6 +517,9 @@ class InnerPy:
                 :data:`innerpy.DEFAULT_PLAYER_CLIENTS`.
             require_direct: Count only formats whose URL works as it is (no
                 signature to decipher, no throttling parameter).
+            prefer_muxed: Keep trying further clients while the answer has
+                only separate streams. ``False`` returns the first answer
+                that has any usable stream.
             timeout: Seconds per client.
 
         Returns:
@@ -524,6 +534,7 @@ class InnerPy:
         video_id = self._video_id(video)
         attempts: List[str] = []
         refusals: List[PlayabilityError] = []
+        separate: Optional[PlayerResponse] = None
         for client in clients or DEFAULT_PLAYER_CLIENTS:
             profile = self._profile(client)
             try:
@@ -536,12 +547,13 @@ class InnerPy:
                 attempts.append("%s: %s: %s" % (profile.name, response.status, (response.reason or "")[:80]))
                 continue
             streaming = response.streaming
-            if (
-                streaming.muxed(require_direct)
-                or streaming.audio_only(require_direct)
-                or streaming.hls_manifest_url
-            ):
+            if streaming.muxed(require_direct) or streaming.hls_manifest_url:
                 return response
+            if streaming.audio_only(require_direct) or streaming.video_only(require_direct):
+                if not prefer_muxed:
+                    return response
+                separate = separate or response
+                continue
             attempts.append(
                 "%s: no direct stream (muxed=%d, adaptive=%d, hls=%s)"
                 % (
@@ -551,6 +563,8 @@ class InnerPy:
                     "yes" if streaming.hls_manifest_url else "no",
                 )
             )
+        if separate is not None:
+            return separate
         if refusals and len(refusals) == len(attempts) and len({r.status for r in refusals}) == 1:
             raise refusals[0]
         raise NoStreamError(attempts)
