@@ -5,7 +5,7 @@ All notable changes to InnerPy are documented here. The format follows
 [Semantic Versioning](https://semver.org/). See [Releases](docs/releases.md) for
 how versions map to branches.
 
-## [Unreleased]
+## [1.0.1] - 2026-12-08
 
 ### Added
 
@@ -27,7 +27,7 @@ how versions map to branches.
 
 * The `TV_EMBEDDED` client, which YouTube no longer serves.
 
-## [1.0.0]
+## [1.0.0] - 2026-12-08
 
 First release.
 
@@ -58,5 +58,6 @@ First release.
 * `python -m innerpy` command line tool.
 * Documentation, offline test suite and GitHub Actions CI.
 
-[Unreleased]: https://github.com/InnerPy/InnerPy/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/InnerPy/InnerPy/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/InnerPy/InnerPy/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/InnerPy/InnerPy/releases/tag/v1.0.0
